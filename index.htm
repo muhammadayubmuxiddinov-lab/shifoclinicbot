@@ -1,0 +1,3528 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shifo Klinikasi | Professional Medical System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #64748B;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --light: #F8FAFC;
+            --dark: #0F172A;
+            --sidebar-width: 280px;
+            --card-radius: 20px;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --spacing-unit: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #F1F5F9;
+            color: var(--dark);
+            overflow-x: hidden;
+            font-size: 14px;
+        }
+
+        /* Improved Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #printArea,
+            #printArea * {
+                visibility: visible;
+            }
+
+            #printArea {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 58mm;
+                padding: 0;
+                margin: 0;
+                font-family: 'Courier New', Courier, monospace;
+                font-size: 12px;
+                color: black;
+                background: white;
+            }
+
+            @page {
+                size: 58mm auto;
+                margin: 0;
+            }
+        }
+
+        /* Thermal Printer Styles */
+        .thermal-invoice {
+            width: 100%;
+            max-width: 58mm;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        .thermal-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .thermal-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .thermal-info {
+            font-size: 11px;
+            margin: 2px 0;
+        }
+
+        .thermal-divider {
+            border-top: 1px dashed black;
+            margin: 8px 0;
+        }
+
+        .thermal-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .thermal-table th {
+            text-align: left;
+            border-bottom: 1px dashed black;
+            padding: 4px 0;
+        }
+
+        .thermal-table td {
+            padding: 4px 0;
+            vertical-align: top;
+        }
+
+        .thermal-total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin: 4px 0;
+        }
+
+        .thermal-footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 11px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #f1f5f9;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            box-shadow: var(--shadow-md);
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform 0.3s;
+        }
+
+        .sidebar-logo {
+            padding: 24px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .sidebar-logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .sidebar-user {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .sidebar-user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar-user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .sidebar-user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--dark);
+        }
+
+        .sidebar-user-email {
+            font-size: 12px;
+            color: var(--secondary);
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--secondary);
+            text-transform: uppercase;
+            padding: 12px 16px 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link {
+            color: var(--secondary);
+            padding: 12px 16px;
+            margin: 4px 0;
+            border-radius: 12px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .nav-link i {
+            width: 20px;
+            font-size: 18px;
+        }
+
+        .nav-link:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(99, 102, 241, 0.05));
+            color: var(--primary);
+            font-weight: 600;
+            position: relative;
+        }
+
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--primary);
+            border-radius: 0 2px 2px 0;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            background: #f8fafc;
+            transition: margin-left 0.3s;
+        }
+
+        .main-content-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .main-content-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .page-section {
+            display: none;
+            padding: 32px;
+            animation: fadeIn 0.4s;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: white;
+            border: none;
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 20px 24px;
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--dark);
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--card-radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s;
+            position: relative;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-card .label {
+            color: var(--secondary);
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card.info {
+            border-left-color: var(--info);
+        }
+
+        .stat-card.danger {
+            border-left-color: var(--danger);
+        }
+
+        .btn {
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-secondary {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: var(--secondary);
+        }
+
+        .btn-outline-secondary:hover {
+            background: #f8fafc;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #2563eb;
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            transition: var(--transition);
+            background: white;
+            width: 100%;
+            color: var(--dark);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            outline: none;
+        }
+
+        .form-control.error {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .form-control.error+.error-message {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--dark);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .table-responsive {
+            border-radius: var(--card-radius);
+            overflow-x: auto;
+            background: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            border: none;
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--secondary);
+            border-bottom: 2px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .table tbody td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        .bg-success {
+            background: #d1fae5;
+            color: #0b5e42;
+        }
+
+        .bg-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .bg-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .bg-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .bg-secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .service-category {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--dark);
+            margin: 20px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .service-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            background: #f9fcff;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #e9f0f8;
+            transition: all 0.2s;
+        }
+
+        .service-item:hover {
+            background: #f0f6ff;
+            border-color: var(--primary);
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+        }
+
+        .service-item input[type="checkbox"] {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border: 2px solid #b9cfec;
+            border-radius: 8px;
+            margin-right: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .service-item input[type="checkbox"]:checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .service-item input[type="checkbox"]:checked::after {
+            content: "\f00c";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 12px;
+            color: white;
+        }
+
+        .service-item label {
+            flex: 1;
+            font-weight: 500;
+            color: #1d3d62;
+            cursor: pointer;
+        }
+
+        /* New Service List Style */
+        .service-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .service-list-item:hover {
+            border-color: var(--primary);
+            background: #F8FAFC;
+        }
+
+        .service-list-item.selected {
+            background: #EEF2FF;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+        }
+
+        .service-list-item .service-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .service-list-item .check-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid #CBD5E1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: white;
+            font-size: 12px;
+        }
+
+        .service-list-item.selected .check-indicator {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .service-list-item .service-name {
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .service-list-item .service-meta {
+            font-size: 12px;
+            color: var(--secondary);
+        }
+
+        .service-list-item .service-price {
+            font-weight: 700;
+            color: var(--primary);
+            background: #EEF2FF;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .service-doctor {
+            font-size: 12px;
+            color: var(--secondary);
+            margin-left: 12px;
+            font-weight: 500;
+        }
+
+        .total-panel {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            border-radius: 16px;
+            padding: 24px 28px;
+            margin: 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: white;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.3);
+        }
+
+        .client-selector {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .client-selector-header {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 14px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .selected-client-info {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            display: none;
+            margin-top: 12px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+        }
+
+        .selected-client-info.show {
+            display: block;
+        }
+
+        .selected-client-info>div {
+            padding: 6px 0;
+            font-size: 14px;
+        }
+
+        .invoice-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            margin: 24px 0;
+            border: 3px solid var(--primary);
+            display: none;
+        }
+
+        .invoice-panel.show {
+            display: block;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .invoice-badge {
+            background: var(--success);
+            color: white;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .invoice-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: right;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 3px solid var(--primary);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            min-width: 300px;
+            display: none;
+            padding: 16px 20px;
+        }
+
+        .toast.show {
+            display: block;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+            }
+
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 999;
+            display: none;
+            backdrop-filter: blur(4px);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .sidebar-toggle {
+                display: flex;
+            }
+
+            .grid-2,
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1050;
+        }
+
+        #newClientModal {
+            z-index: 1060;
+            /* Ensure it appears above other modals */
+        }
+
+        .modal.show {
+            display: block;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            z-index: 1051;
+            backdrop-filter: blur(8px);
+            transition: var(--transition);
+        }
+
+        .modal-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1052;
+            width: 600px;
+            max-width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -40%);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            padding: 24px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            cursor: pointer;
+            font-size: 24px;
+            color: var(--secondary);
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #e2e8f0;
+            z-index: 1;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 3px solid #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 24px;
+            margin: 0 auto 10px;
+            transition: all 0.3s;
+        }
+
+        .step.active .step-number {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .step-label {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--secondary);
+            transition: all 0.3s;
+        }
+
+        .step.active .step-label {
+            color: var(--primary);
+        }
+
+        .step.completed .step-label {
+            color: var(--success);
+        }
+
+        .prescription-step {
+            display: none;
+        }
+
+        .prescription-step.active {
+            display: block;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .text-muted {
+            color: #64748b;
+        }
+
+        .text-small {
+            font-size: 13px;
+        }
+
+        .mt-3 {
+            margin-top: 16px;
+        }
+
+        .mb-2 {
+            margin-bottom: 8px;
+        }
+
+        .gap-2 {
+            gap: 8px;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .align-center {
+            align-items: center;
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .report-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s;
+        }
+
+        .report-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .report-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 16px;
+        }
+
+        #printArea {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Shifo Klinikasi yuklanmoqda...</p>
+    </div>
+
+    <button class="sidebar-toggle" id="toggleSidebar"><i class="fas fa-bars"></i></button>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-hospital-user"></i>
+            <span class="sidebar-logo-text">Shifo Klinikasi</span>
+        </div>
+        <div class="sidebar-user">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-avatar" id="userAvatar">A</div>
+                <div>
+                    <div class="sidebar-user-name" id="currentUserName">Admin</div>
+                    <div class="sidebar-user-email" id="currentUserEmail">admin@shifo.uz</div>
+                </div>
+            </div>
+            <div style="margin-top: 12px;">
+                <select class="form-select" id="roleSwitch" style="font-size: 13px; padding: 8px 12px;">
+                    <option value="admin">🔑 Administrator</option>
+                    <option value="receptionist">👔 Receptionist</option>
+                    <option value="doctor">👨‍⚕️ Dr. Sobirov</option>
+                    <option value="doctor2">👨‍⚕️ Dr. Yuldasheva</option>
+                </select>
+            </div>
+        </div>
+        <div class="sidebar-nav" id="sidebarNav">
+            <div class="nav-section-title">ASOSIY</div>
+            <a class="nav-link active" href="#" data-page="dashboard"><i class="fas fa-tachometer-alt"></i>
+                Dashboard</a>
+            <a class="nav-link" href="#" data-page="clients"><i class="fas fa-user-injured"></i> Mijozlar</a>
+            <a class="nav-link" href="#" data-page="referral"><i class="fas fa-hand-point-right"></i> Yo'naltirish</a>
+            <a class="nav-link" href="#" data-page="doctors"><i class="fas fa-user-md"></i> Shifokorlar</a>
+            <a class="nav-link" href="#" data-page="queue"><i class="fas fa-list-ol"></i> Shifokor Navbati</a>
+            <a class="nav-link" href="#" data-page="payments"><i class="fas fa-credit-card"></i> To'lovlar</a>
+
+            <div class="nav-section-title">TIBBIY XIZMATLAR</div>
+            <a class="nav-link" href="#" data-page="services"><i class="fas fa-stethoscope"></i> Xizmat Turlari</a>
+            <a class="nav-link" href="#" data-page="statistics"><i class="fas fa-chart-bar"></i> Statistika</a>
+
+            <div class="nav-section-title">MOLIYA</div>
+            <a class="nav-link" href="#" data-page="accounts"><i class="fas fa-wallet"></i> Hisoblar</a>
+            <a class="nav-link" href="#" data-page="reports"><i class="fas fa-file-alt"></i> Hisobotlar</a>
+
+            <div class="nav-section-title">TIZIM</div>
+            <a class="nav-link" href="#" data-page="settings"><i class="fas fa-cog"></i> Sozlamalar</a>
+            <a class="nav-link" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Chiqish</a>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <!-- DASHBOARD -->
+        <div class="page-section active" id="dashboard-section">
+            <div class="main-content-header">
+                <h1 id="dashboardTitle">Dashboard</h1>
+                <button class="btn btn-primary no-print" id="quickReferral"><i class="fas fa-plus"></i> Tezkor
+                    yo'naltirish</button>
+            </div>
+            <div class="grid grid-4" style="margin-bottom: 24px;">
+                <div class="stat-card">
+                    <div class="number" id="statClients">0</div>
+                    <div class="label">Jami mijozlar</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="number" id="statQueue">0</div>
+                    <div class="label">Bugungi navbat</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="number" id="statRevenue">$0</div>
+                    <div class="label">Bugungi daromad</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="number" id="statCompleted">0</div>
+                    <div class="label">Bajarilgan</div>
+                </div>
+            </div>
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">Bugungi navbat</div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Navbat №</th>
+                                        <th>Mijoz</th>
+                                        <th>Xizmat</th>
+                                        <th>Holat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardQueue"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">So'nggi to'lovlar</div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Mijoz</th>
+                                        <th>Summa</th>
+                                        <th>Sana</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardPayments"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MIJOZLAR -->
+        <div class="page-section" id="clients-section">
+            <div class="main-content-header">
+                <h1>Mijozlar</h1>
+                <button class="btn btn-primary" id="newClientBtn"><i class="fas fa-plus"></i> Yangi mijoz</button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="form-group">
+                        <input type="text" class="form-control" id="clientSearch"
+                            placeholder="Qidirish (ism, telefon)...">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Ism</th>
+                                    <th>Telefon</th>
+
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- YO'NALTIRISH (Reference History) -->
+        <div class="page-section" id="referral-section">
+            <div class="main-content-header">
+                <h1>Yo'naltirishlar Tarixi</h1>
+                <button class="btn btn-primary" onclick="openReferralModal()"><i class="fas fa-plus"></i> Yangi
+                    Yo'naltirish</button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Sana</th>
+                                    <th>Bemor</th>
+                                    <th>Xizmatlar</th>
+                                    <th>Summa</th>
+                                    <th>Holat</th>
+                                    <th>To'lov</th>
+                                </tr>
+                            </thead>
+                            <tbody id="referralHistoryTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHIFOKORLAR -->
+        <div class="page-section" id="doctors-section">
+            <div class="main-content-header">
+                <h1>Shifokorlar</h1>
+                <button class="btn btn-primary" id="newDoctorBtn"><i class="fas fa-plus"></i> Yangi shifokor</button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Ism</th>
+                                    <th>Mutaxassislik</th>
+                                    <th>Ish vaqti</th>
+                                    <th>Holat</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doctorsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHIFOKOR NAVBATI -->
+        <div class="page-section" id="queue-section">
+            <div class="main-content-header">
+                <h1>Shifokor Navbati</h1>
+                <div class="d-flex gap-2">
+                    <input type="date" id="queueDateFilter" class="form-control" style="max-width: 200px;">
+                </div>
+            </div>
+            <div
+                style="background: linear-gradient(135deg, #f0f7ff, #e6f2ff); border-radius: 20px; padding: 28px; border: 2px solid #d2e4fc;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+                    <i class="fas fa-list-ol" style="font-size: 2.5rem; color: var(--primary);"></i>
+                    <h2 style="margin: 0; font-size: 24px; color: var(--dark);">Bugungi navbat</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Navbat №</th>
+                                <th>Mijoz</th>
+                                <th>Xizmat</th>
+                                <th>Shifokor</th>
+                                <th>Vaqt</th>
+                                <th>Holat</th>
+                                <th>Amallar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="queueTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TO'LOVLAR -->
+        <div class="page-section" id="payments-section">
+            <div class="main-content-header">
+                <h1>To'lovlar</h1>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex gap-2 mb-2">
+                        <input type="date" id="payFilterFrom" class="form-control" style="max-width: 200px;"
+                            placeholder="Dan">
+                        <input type="date" id="payFilterTo" class="form-control" style="max-width: 200px;"
+                            placeholder="Gacha">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Sana</th>
+                                    <th>Mijoz</th>
+                                    <th>Xizmatlar</th>
+                                    <th>Summa</th>
+                                    <th>To'lov turi</th>
+                                    <th>Status</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- XIZMAT TURLARI -->
+        <div class="page-section" id="services-section">
+            <div class="main-content-header">
+                <h1>Xizmat Turlari</h1>
+                <button class="btn btn-primary" id="newServiceBtn"><i class="fas fa-plus"></i> Yangi xizmat</button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Kategoriya</th>
+                                    <th>Nom</th>
+                                    <th>Narx</th>
+                                    <th>Davomiyligi</th>
+                                    <th>Shifokor</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="servicesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATISTIKA -->
+        <div class="page-section" id="statistics-section">
+            <div class="main-content-header">
+                <h1>Statistika</h1>
+            </div>
+            <div class="grid grid-3" style="margin-bottom: 24px;">
+                <div class="stat-card">
+                    <div class="number" id="statTotalReferrals">0</div>
+                    <div class="label">Jami yo'naltirishlar</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="number" id="statCompletedQueue">0</div>
+                    <div class="label">Bajarilgan</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="number" id="statPendingQueue">0</div>
+                    <div class="label">Kutilmoqda</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">Shifokorlar bo'yicha statistika</div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Shifokor</th>
+                                    <th>Mutaxassislik</th>
+                                    <th>Bugungi bemorlar</th>
+                                    <th>Bajarilgan</th>
+                                    <th>Kutilmoqda</th>
+                                    <th>Daromad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doctorStatsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISOBLAR -->
+        <div class="page-section" id="accounts-section">
+            <div class="main-content-header">
+                <h1>Hisoblar</h1>
+                <button class="btn btn-primary" id="newAccountBtn"><i class="fas fa-plus"></i> Yangi hisob</button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Valyuta</th>
+                                    <th>Balans</th>
+                                    <th>Turi</th>
+                                    <th>Oxirgi harakat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISOBOTLAR -->
+        <div class="page-section" id="reports-section">
+            <div class="main-content-header">
+                <h1>Hisobotlar</h1>
+            </div>
+            <div class="grid grid-3" style="margin-bottom: 24px;">
+                <div class="report-card" style="cursor: pointer;" onclick="generateReport('daily')">
+                    <i class="fas fa-sun" style="font-size: 48px; color: var(--warning); margin-bottom: 16px;"></i>
+                    <h3>Kunlik hisobot</h3>
+                    <p class="text-muted">Bugungi to'lovlar va xizmatlar</p>
+                </div>
+                <div class="report-card" style="cursor: pointer;" onclick="generateReport('weekly')">
+                    <i class="fas fa-calendar-week"
+                        style="font-size: 48px; color: var(--info); margin-bottom: 16px;"></i>
+                    <h3>Haftalik hisobot</h3>
+                    <p class="text-muted">Oxirgi 7 kunlik ma'lumotlar</p>
+                </div>
+                <div class="report-card" style="cursor: pointer;" onclick="generateReport('monthly')">
+                    <i class="fas fa-calendar-alt"
+                        style="font-size: 48px; color: var(--success); margin-bottom: 16px;"></i>
+                    <h3>Oylik hisobot</h3>
+                    <p class="text-muted">Joriy oyning natijalari</p>
+                </div>
+            </div>
+            <div class="card" id="reportResultCard" style="display: none;">
+                <div class="card-header">
+                    <span id="reportTitle">Hisobot</span>
+                </div>
+                <div class="card-body" id="reportContent"></div>
+            </div>
+        </div>
+
+        <!-- SOZLAMALAR -->
+        <div class="page-section" id="settings-section">
+            <div class="main-content-header">
+                <h1>Sozlamalar</h1>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h3>Tashkilot ma'lumotlari</h3>
+                    <div class="form-group">
+                        <label>Tashkilot nomi</label>
+                        <input type="text" class="form-control" value="Shifo Klinikasi" id="orgName">
+                    </div>
+                    <div class="form-group">
+                        <label>Manzil</label>
+                        <input type="text" class="form-control" value="Toshkent sh., Amir Temur ko'chasi 108"
+                            id="orgAddress">
+                    </div>
+                    <div class="form-group">
+                        <label>Telefon</label>
+                        <input type="text" class="form-control" value="+998 71 123 45 67" id="orgPhone">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i>
+                        Saqlash</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- MODAL: YANGI SHIFOKOR -->
+    <div class="modal" id="newDoctorModal">
+        <div class="modal-overlay modal-close"></div>
+        <div class="modal-container">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Yangi shifokor</h2>
+                    <span class="modal-close">&times;</span>
+                </div>
+                <!-- ... existing content ... -->
+                <div class="form-group">
+                    <label>Ism *</label>
+                    <input type="text" class="form-control" id="doctorName">
+                </div>
+                <div class="form-group">
+                    <label>Mutaxassislik *</label>
+                    <input type="text" class="form-control" id="doctorSpecialty" placeholder="Terapevt, Kardiolog...">
+                </div>
+                <div class="form-group">
+                    <label>Ish vaqti</label>
+                    <input type="text" class="form-control" id="doctorHours" value="09:00-18:00">
+                </div>
+                <div class="d-flex justify-between">
+                    <button class="btn btn-outline-secondary modal-close">Bekor qilish</button>
+                    <button class="btn btn-primary" id="saveDoctorBtn">Saqlash</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE REFERRAL (New) -->
+    <div class="modal" id="createReferralModal">
+        <div class="modal-overlay modal-close"></div>
+        <div class="modal-container" style="max-width: 800px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Mijozni Yo'naltirish</h2>
+                    <span class="modal-close">&times;</span>
+                </div>
+                <!-- Content moved from main page -->
+                <div class="client-selector">
+                    <div class="client-selector-header">
+                        <i class="fas fa-user-check" style="color: var(--primary);"></i>
+                        1. Mijozni tanlang
+                    </div>
+                    <select class="form-select" id="referralClientSelect">
+                        <option value="">-- Mijozni tanlang --</option>
+                    </select>
+                    <div class="selected-client-info" id="selectedClientInfo">
+                        <div><strong><i class="fas fa-user"></i> Ism:</strong> <span id="selClientName"></span>
+                        </div>
+                        <div><strong><i class="fas fa-phone"></i> Telefon:</strong> <span id="selClientPhone"></span>
+                        </div>
+                        <div><strong><i class="fas fa-birthday-cake"></i> Tug'ilgan sana:</strong> <span
+                                id="selClientDob"></span></div>
+                    </div>
+                </div>
+
+                <div
+                    style="background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 16px; padding: 20px; margin-bottom: 20px; border: 2px solid #e2e8f0;">
+                    <div
+                        style="font-weight: 700; font-size: 16px; margin-bottom: 16px; color: var(--dark); display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-stethoscope" style="color: var(--primary);"></i>
+                        2. Xizmatlarni tanlang
+                    </div>
+
+                    <div class="service-category"><i class="fas fa-microscope"></i> Diagnostika</div>
+                    <div id="diagnostikaContainer"></div>
+
+                    <div class="service-category"><i class="fas fa-user-md"></i> Shifokor Konsultatsiyalari</div>
+                    <div id="konsultatsiyaContainer"></div>
+                </div>
+
+                <div class="total-panel">
+                    <span><i class="fas fa-calculator"></i> JAMI SUMMA:</span>
+                    <span id="referralTotalAmount">$0</span>
+                </div>
+                <div class="mb-2" style="text-align: center; font-size: 15px; color: var(--secondary);">
+                    <span>Tanlangan: <strong style="color: var(--primary); font-size: 18px;"
+                            id="referralSelectedCount">0</strong> ta xizmat</span>
+                </div>
+
+                <button class="btn btn-success" id="createReferralBtn"
+                    style="width: 100%; padding: 16px; font-size: 17px; font-weight: 700;">
+                    <i class="fas fa-paper-plane"></i> Yo'naltirishni amalga oshirish
+                </button>
+
+                <!-- Invoice Panel is hidden here, we might show it in a separate 'Invoice Modal' or just direct to print -->
+                <div class="invoice-panel" id="referralInvoicePanel" style="display:none;">
+                    <div class="invoice-header">
+                        <h3><i class="fas fa-file-invoice"></i> YO'NALTIRISH CHEKI</h3>
+                        <span class="invoice-badge">✓ TASDIQLANDI</span>
+                    </div>
+                    <div id="referralInvoiceBody"></div>
+                    <button class="btn btn-primary mt-3 no-print" onclick="printInvoice()"><i class="fas fa-print"></i>
+                        Chop etish</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW CLIENT MODAL -->
+    <div class="modal" id="newClientModal">
+        <div class="modal-overlay modal-close"></div>
+        <div class="modal-container">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-user-plus me-2" style="color: var(--primary);"></i>Yangi mijoz qo'shish</h2>
+                    <span class="modal-close">&times;</span>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label>Ism *</label>
+                            <input type="text" class="form-control" id="newClientFirstName" placeholder="Ismingiz">
+                            <div class="error-message" id="errorClientFirstName">Ism kiritilishi shart</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Familiya *</label>
+                            <input type="text" class="form-control" id="newClientLastName" placeholder="Familiyangiz">
+                            <div class="error-message" id="errorClientLastName">Familiya kiritilishi shart</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label>Telefon *</label>
+                            <input type="text" class="form-control" id="newClientPhone" placeholder="+998901234567">
+                            <div class="error-message" id="errorClientPhone">Telefon raqam noto'g'ri yoki mavjud</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Tug'ilgan sana *</label>
+                            <input type="date" class="form-control" id="newClientDob">
+                            <div class="error-message" id="errorClientDob">Tug'ilgan sana noto'g'ri</div>
+                        </div>
+                    </div>
+
+
+                    <div class="d-flex justify-between" style="margin-top: 24px;">
+                        <button class="btn btn-outline-secondary modal-close">Bekor qilish</button>
+                        <button class="btn btn-primary" onclick="saveNewClient(event)">
+                            <i class="fas fa-save me-2"></i>Saqlash
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TO'LOV OLISH (eski, ishlatiladi) -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-overlay modal-close"></div>
+        <div class="modal-container">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>To'lov olish</h2>
+                    <span class="modal-close">&times;</span>
+                </div>
+                <div
+                    style="background: linear-gradient(135deg, #f8fafc, #f1f5f9); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 2px solid #e2e8f0;">
+                    <div style="margin-bottom: 8px;"><strong><i class="fas fa-user"></i> Bemor:</strong> <span
+                            id="paymentClientName"></span></div>
+                    <div style="margin-bottom: 8px;"><strong><i class="fas fa-phone"></i> Telefon:</strong> <span
+                            id="paymentClientPhone"></span></div>
+                    <div
+                        style="margin-top: 16px; padding-top: 16px; border-top: 2px solid #e2e8f0; font-size: 20px; color: var(--primary); font-weight: 700;">
+                        <strong><i class="fas fa-dollar-sign"></i> JAMI SUMMA:</strong> <span
+                            id="paymentTotalAmount"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>To'lov turi *</label>
+                    <select class="form-select" id="paymentType">
+                        <option value="cash">💵 Naqd pul</option>
+                        <option value="card">💳 Plastik karta</option>
+                        <option value="transfer">🏦 Bank o'tkazmasi</option>
+                        <!-- Debt option removed -->
+                    </select>
+                </div>
+                <div class="form-group" id="paymentAmountGroup">
+                    <label>To'langan summa ($) *</label>
+                    <input type="number" class="form-control" id="paymentAmount" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Izoh</label>
+                    <textarea class="form-control" id="paymentComment" rows="2"></textarea>
+                </div>
+                <div class="d-flex justify-between">
+                    <button class="btn btn-outline-secondary modal-close">Bekor qilish</button>
+                    <button class="btn btn-success" id="confirmPaymentBtn"><i class="fas fa-check-circle"></i> To'lovni
+                        tasdiqlash</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- YANGI MODAL: TIZIMLI YO'NALTIRISH (5 BOSQICHLI) -->
+    <div class="modal" id="quickReferralModal">
+        <div class="modal-overlay modal-close"></div>
+        <div class="modal-container" style="max-width: 900px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-stethoscope me-2" style="color: var(--primary);"></i>Tezkor yo'naltirish</h2>
+                    <span class="modal-close">&times;</span>
+                </div>
+
+                <!-- Step Indicator -->
+                <div class="step-indicator">
+                    <div class="step active" id="step1-indicator">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Mijoz</div>
+                    </div>
+                    <div class="step" id="step2-indicator">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Xizmatlar</div>
+                    </div>
+                    <div class="step" id="step3-indicator">
+                        <div class="step-number">3</div>
+                        <div class="step-label">To'lov</div>
+                    </div>
+                </div>
+
+                <form id="quickReferralForm">
+                    <!-- STEP 1: Mijoz tanlash -->
+                    <div class="prescription-step active" id="step1">
+                        <div class="card" style="margin-bottom: 0;">
+                            <div class="card-body">
+                                <h4 style="margin-bottom: 20px;">1-qadam: Mijozni tanlang</h4>
+                                <div class="client-selector" style="margin-bottom: 0;">
+                                    <div class="client-selector-header">
+                                        <i class="fas fa-user-check" style="color: var(--primary);"></i>
+                                        Mijozni tanlang
+                                    </div>
+                                    <div style="display: flex; gap: 10px; width: 100%;">
+                                        <select class="form-select" id="quickClientSelect" style="flex: 1;">
+                                            <option value="">-- Mijozni tanlang --</option>
+                                        </select>
+                                        <button type="button" class="btn btn-primary"
+                                            onclick="openModal('newClientModal')" style="width: 50px; padding: 0;">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="selected-client-info" id="quickSelectedClientInfo">
+                                        <div><strong><i class="fas fa-user"></i> Ism:</strong> <span
+                                                id="quickSelClientName"></span></div>
+                                        <div><strong><i class="fas fa-phone"></i> Telefon:</strong> <span
+                                                id="quickSelClientPhone"></span></div>
+                                        <div><strong><i class="fas fa-birthday-cake"></i> Tug'ilgan sana:</strong> <span
+                                                id="quickSelClientDob"></span></div>
+                                    </div>
+                                </div>
+                                <div class="action-buttons">
+                                    <button type="button" class="btn btn-outline-secondary modal-close">Bekor
+                                        qilish</button>
+                                    <button type="button" class="btn btn-primary" onclick="quickProceedToStep2()">
+                                        <i class="fas fa-arrow-right me-2"></i>Keyingi: Xizmatlar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Xizmatlar tanlash -->
+                    <div class="prescription-step" id="step2">
+                        <div class="card" style="margin-bottom: 0;">
+                            <div class="card-body">
+                                <h4 style="margin-bottom: 20px;">2-qadam: Xizmatlarni tanlang</h4>
+                                <div
+                                    style="background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 16px; padding: 20px; margin-bottom: 20px; border: 2px solid #e2e8f0;">
+                                    <div class="service-category"><i class="fas fa-microscope"></i> Diagnostika</div>
+                                    <div id="quickDiagnostikaContainer"></div>
+                                    <div class="service-category"><i class="fas fa-user-md"></i> Shifokor
+                                        Konsultatsiyalari</div>
+                                    <div id="quickKonsultatsiyaContainer"></div>
+                                </div>
+
+                                <div class="total-panel" style="margin: 20px 0;">
+                                    <span><i class="fas fa-calculator"></i> JAMI SUMMA:</span>
+                                    <span id="quickTotalAmount">$0</span>
+                                </div>
+                                <div class="mb-2" style="text-align: center;">
+                                    <span>Tanlangan: <strong style="color: var(--primary);"
+                                            id="quickSelectedCount">0</strong> ta xizmat</span>
+                                </div>
+
+                                <div class="action-buttons">
+                                    <button type="button" class="btn btn-outline-secondary"
+                                        onclick="quickBackToStep1()">
+                                        <i class="fas fa-arrow-left me-2"></i>Orqaga
+                                    </button>
+                                    <button type="button" class="btn btn-primary" onclick="quickProceedToStep3()">
+                                        <i class="fas fa-arrow-right me-2"></i>Keyingi: To'lov
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: To'lov -->
+                    <div class="prescription-step" id="step3">
+                        <div class="card" style="margin-bottom: 0;">
+                            <div class="card-body">
+                                <h4 style="margin-bottom: 20px;">3-qadam: To'lov</h4>
+                                <div class="grid grid-2" style="margin-bottom: 20px;">
+                                    <div class="form-group">
+                                        <label>To'lov summasi</label>
+                                        <input type="text" class="form-control" id="quickPaymentAmount" readonly
+                                            style="background: #f8fafc; font-weight: bold; color: var(--primary);">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label><strong>To'lov usulini tanlang:</strong></label>
+                                    <div style="padding: 10px 0;">
+                                        <div class="form-check" style="margin-bottom: 10px;">
+                                            <input class="form-check-input" type="radio" name="quickPaymentMethod"
+                                                id="quickCardPayment" value="card" checked>
+                                            <label class="form-check-label" for="quickCardPayment">
+                                                <i class="fas fa-credit-card me-2"></i> Plastik karta
+                                            </label>
+                                        </div>
+                                        <div class="form-check" style="margin-bottom: 10px;">
+                                            <input class="form-check-input" type="radio" name="quickPaymentMethod"
+                                                id="quickCashPayment" value="cash">
+                                            <label class="form-check-label" for="quickCashPayment">
+                                                <i class="fas fa-money-bill me-2"></i> Naqd pul
+                                            </label>
+                                        </div>
+                                        <!-- Debt option removed -->
+                                    </div>
+                                </div>
+
+                                <div class="card" style="background: #f8fafc; margin: 20px 0;">
+                                    <div class="card-body">
+                                        <h6>Yo'naltirish xulosasi</h6>
+                                        <div id="quickPaymentSummary">
+                                            <!-- Xulosa -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="action-buttons">
+                                    <button type="button" class="btn btn-outline-secondary"
+                                        onclick="quickBackToStep2()">
+                                        <i class="fas fa-arrow-left me-2"></i>Orqaga
+                                    </button>
+                                    <button type="button" class="btn btn-success" onclick="quickCompleteReferral()">
+                                        <i class="fas fa-check-circle me-2"></i>Yo'naltirishni yakunlash
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <div class="toast-body" id="toastMessage">Demo</div>
+    </div>
+
+    <!-- PRINT AREA -->
+    <div id="printArea"></div>
+
+    <script>
+        (function () {
+            const loading = document.getElementById('loadingOverlay');
+            setTimeout(() => { loading.style.display = 'none'; }, 800);
+
+            let currentRole = 'admin';
+            let currentDoctorId = null;
+
+            const users = {
+                admin: { name: 'Administrator', email: 'admin@shifo.uz', role: 'admin', avatar: 'A' },
+                receptionist: { name: 'Receptionist', email: 'reception@shifo.uz', role: 'receptionist', avatar: 'R' },
+                doctor: { name: 'Dr. Sobirov', email: 'sobirov@shifo.uz', role: 'doctor', doctorId: 'd1', avatar: 'S' },
+                doctor2: { name: 'Dr. Yuldasheva', email: 'yuldasheva@shifo.uz', role: 'doctor', doctorId: 'd2', avatar: 'Y' }
+            };
+
+            let clients = [
+                { id: 'c1', firstName: 'Aliyev', lastName: 'Aziz', dob: '1985-06-15', phone: '+998901234567', category: 'VIP', balance: 0 },
+                { id: 'c2', firstName: 'Karimova', lastName: 'Nigora', dob: '1990-04-20', phone: '+998935678901', category: 'Oddiy', balance: 0 },
+                { id: 'c3', firstName: 'Sobirov', lastName: 'Bekzod', dob: '1988-11-10', phone: '+998977654321', category: 'Oddiy', balance: 0 }
+            ];
+
+            let pendingPaymentReferral = null;
+
+            let doctors = [
+                { id: 'd1', name: 'Dr. Sobirov A.', specialty: 'Terapevt', hours: '09:00-18:00', active: true },
+                { id: 'd2', name: 'Dr. Yuldasheva M.', specialty: 'Kardiolog', hours: '09:00-17:00', active: true },
+                { id: 'd3', name: 'Dr. Qodirov B.', specialty: 'FGDS/Gastroenterolog', hours: '10:00-16:00', active: true },
+                { id: 'd4', name: 'Lab. Sobirov', specialty: 'Laboratoriya', hours: '08:00-20:00', active: true }
+            ];
+
+            let services = [
+                { id: 's1', cat: 'diag', name: 'Qon tahlili', price: 80, duration: 30, doctorId: 'd4' },
+                { id: 's2', cat: 'diag', name: 'UZI (ultratovush)', price: 150, duration: 45, doctorId: 'd1' },
+                { id: 's3', cat: 'diag', name: 'EKG', price: 70, duration: 20, doctorId: 'd2' },
+                { id: 's4', cat: 'diag', name: 'Rentgen', price: 110, duration: 30, doctorId: 'd1' },
+                { id: 's5', cat: 'diag', name: 'MRT', price: 450, duration: 60, doctorId: 'd1' },
+                { id: 's6', cat: 'diag', name: 'KT', price: 400, duration: 50, doctorId: 'd1' },
+                { id: 's7', cat: 'diag', name: 'FGDS', price: 200, duration: 40, doctorId: 'd3' },
+                { id: 's8', cat: 'kons', name: 'Terapevt', price: 60, duration: 30, doctorId: 'd1' },
+                { id: 's9', cat: 'kons', name: 'Kardiolog', price: 90, duration: 40, doctorId: 'd2' },
+                { id: 's10', cat: 'kons', name: 'Nevropatolog', price: 85, duration: 35, doctorId: 'd1' },
+                { id: 's11', cat: 'kons', name: 'Dermatolog', price: 70, duration: 30, doctorId: 'd1' }
+            ];
+
+            let queue = [];
+            let queueCounter = 101;
+            let payments = [];
+            let referrals = [];
+
+            let accounts = [
+                { id: 'acc1', name: 'Asosiy kassa', currency: 'USD', balance: 5000, type: 'DEBIT_CREDIT', lastActivity: new Date() },
+                { id: 'acc2', name: 'Bank hisobi', currency: 'USD', balance: 15000, type: 'DEBIT_CREDIT', lastActivity: new Date() }
+            ];
+
+            // Quick referral uchun global o'zgaruvchilar
+            let quickSelectedClient = null;
+            let quickSelectedServices = new Set(); // Using Set for robust multi-selection/Enum
+            let quickTotal = 0;
+
+            function showToast(msg, type = 'info') {
+                const toast = document.getElementById('toast');
+                const msgEl = document.getElementById('toastMessage');
+                msgEl.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i> ${msg}`;
+                toast.className = 'toast show';
+                toast.style.background = type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--primary)';
+                toast.style.color = '#fff';
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+
+            function getDoctorById(id) {
+                return doctors.find(d => d.id === id);
+            }
+
+            function getClientById(id) {
+                return clients.find(c => c.id === id);
+            }
+
+            function formatDate(date) {
+                const d = new Date(date);
+                return d.toLocaleDateString('uz-UZ');
+            }
+
+            function formatTime(date) {
+                const d = new Date(date);
+                return d.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function renderClients() {
+                let html = '';
+                let displayClients = clients;
+
+                if (currentRole === 'doctor' && currentDoctorId) {
+                    // Filter clients who have ever been in this doctor's queue
+                    const myClientIds = new Set(queue.filter(q => q.doctorId === currentDoctorId).map(q => q.clientId));
+                    displayClients = clients.filter(c => myClientIds.has(c.id));
+                }
+
+                displayClients.forEach(c => {
+
+                    html += `<tr>
+                        <td>${c.id}</td>
+                        <td>${c.firstName} ${c.lastName}</td>
+                        <td>${c.phone}</td>
+
+                        <td><button class="btn btn-sm btn-outline-secondary" onclick="editClient('${c.id}')"><i class="fas fa-edit"></i></button></td>
+                    </tr>`;
+                });
+                document.getElementById('clientsTable').innerHTML = html || '<tr><td colspan="6">Ma\'lumot yo\'q</td></tr>';
+            }
+
+            function renderDoctors() {
+                let html = '';
+                doctors.forEach(d => {
+                    html += `<tr>
+                        <td>${d.id}</td>
+                        <td>${d.name}</td>
+                        <td>${d.specialty}</td>
+                        <td>${d.hours}</td>
+                        <td><span class="badge ${d.active ? 'bg-success' : 'bg-danger'}">${d.active ? 'Faol' : 'Nofaol'}</span></td>
+                        <td><button class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></button></td>
+                    </tr>`;
+                });
+                document.getElementById('doctorsTable').innerHTML = html || '<tr><td colspan="6">Ma\'lumot yo\'q</td></tr>';
+            }
+
+            function renderQueue() {
+                let html = '';
+                let filteredQueue = queue;
+
+                if (currentRole === 'doctor' && currentDoctorId) {
+                    filteredQueue = queue.filter(q => q.doctorId === currentDoctorId);
+                }
+
+                filteredQueue.forEach(q => {
+                    const statusBadge = q.status === 'Waiting' ? 'bg-warning' : q.status === 'InProgress' ? 'bg-info' : 'bg-success';
+                    const statusText = q.status === 'Waiting' ? '⏳ Kutilmoqda' : q.status === 'InProgress' ? '🔄 Qabul qilinmoqda' : '✅ Yakunlangan';
+
+                    let actions = '';
+                    if (currentRole === 'doctor' || currentRole === 'admin') {
+                        if (q.status === 'Waiting') {
+                            actions = `<button class="btn btn-sm btn-primary" onclick="startQueue('${q.id}')"><i class="fas fa-play"></i> Qabul qilish</button>`;
+                        } else if (q.status === 'InProgress') {
+                            actions = `<button class="btn btn-sm btn-success" onclick="completeQueue('${q.id}')"><i class="fas fa-check"></i> Yakunlash</button>`;
+                        }
+                    }
+
+                    function startQueue(id) {
+                        // Implementation will be here later or needs to be found
+                        const q = queue.find(x => x.id === id);
+                        if (q) {
+                            q.status = 'InProgress';
+                            q.startTime = new Date();
+                            renderQueue();
+                            renderDoctorStats();
+                            updateStats();
+                        }
+                    }
+
+                    function completeQueue(id) {
+                        const q = queue.find(x => x.id === id);
+                        if (q) {
+                            q.status = 'Completed';
+                            q.completedAt = new Date();
+                            renderQueue();
+                            renderDoctorStats();
+                            updateStats();
+                        }
+                    }
+
+                    html += `<tr>
+                        <td><span class="badge bg-info" style="font-size: 13px; padding: 8px 14px;">${q.queueNum}</span></td>
+                        <td><strong>${q.clientName}</strong></td>
+                        <td>${q.serviceName}</td>
+                        <td>${q.doctorName}</td>
+                        <td>${formatTime(q.createdAt)}</td>
+                        <td><span class="badge ${statusBadge}">${statusText}</span></td>
+                        <td>${actions}</td>
+                    </tr>`;
+                });
+                document.getElementById('queueTable').innerHTML = html || '<tr><td colspan="7">Navbat bo\'sh</td></tr>';
+
+                const todayQueue = filteredQueue.slice(0, 5);
+                let dashHtml = '';
+                todayQueue.forEach(q => {
+                    const statusBadge = q.status === 'Waiting' ? 'bg-warning' : q.status === 'InProgress' ? 'bg-info' : 'bg-success';
+                    const statusText = q.status === 'Waiting' ? 'Kutilmoqda' : q.status === 'InProgress' ? 'Qabul qilinmoqda' : 'Yakunlangan';
+                    dashHtml += `<tr>
+                        <td><span class="badge bg-info">${q.queueNum}</span></td>
+                        <td>${q.clientName}</td>
+                        <td>${q.serviceName}</td>
+                        <td><span class="badge ${statusBadge}">${statusText}</span></td>
+                    </tr>`;
+                });
+                document.getElementById('dashboardQueue').innerHTML = dashHtml || '<tr><td colspan="4">Navbat bo\'sh</td></tr>';
+            }
+
+            // Extract payDebt to be cleaner
+            function payDebt(id) {
+                const p = payments.find(x => x.id === id);
+                if (p) {
+                    p.status = 'Paid';
+                    p.paidAmount = p.totalAmount;
+                    p.date = new Date();
+
+                    // Update account
+                    if (p.totalAmount > 0) {
+                        const currentBalance = parseFloat(accounts[0].balance) || 0;
+                        accounts[0].balance = currentBalance + parseFloat(p.totalAmount);
+                        accounts[0].lastActivity = new Date();
+                    }
+
+                    // Update referral status if exists
+                    if (p.referralId) {
+                        const r = referrals.find(ref => ref.id === p.referralId);
+                        if (r) {
+                            r.paid = true;
+                            r.status = 'Confirmed';
+                        }
+                    }
+
+                    renderPayments();
+                    renderAccounts();
+                    renderReferralHistory();
+                    updateStats();
+                    showToast("Qarz to'landi", "success");
+                }
+            }
+
+            function renderPayments() {
+                let html = '';
+                let displayPayments = payments;
+
+                if (currentRole === 'doctor' && currentDoctorId) {
+                    displayPayments = payments.filter(p => {
+                        const ref = referrals.find(r => r.id === p.referralId);
+                        if (!ref) return false;
+                        return ref.services.some(s => s.doctor && s.doctor.id === currentDoctorId);
+                    });
+                }
+
+                displayPayments.forEach(p => {
+                    const paymentTypeIcon = p.paymentType === 'cash' ? '💵' : p.paymentType === 'card' ? '💳' : p.paymentType === 'transfer' ? '🏦' : '📝';
+                    const paymentTypeText = p.paymentType === 'cash' ? 'Naqd' : p.paymentType === 'card' ? 'Karta' : p.paymentType === 'transfer' ? 'Bank' : 'Qarz';
+                    const statusBadge = p.status === 'Paid' ? 'bg-success' : p.status === 'Partial' ? 'bg-warning' : 'bg-danger';
+                    const statusText = p.status === 'Paid' ? '✓ To\'langan' : p.status === 'Partial' ? '⚠ Qisman' : '✗ Qarzda';
+
+                    let actions = '';
+                    if (currentRole === 'admin' || currentRole === 'receptionist') {
+                        actions = p.status !== 'Paid'
+                            ? `<button class="btn btn-sm btn-success" onclick="payDebt('${p.id}')"><i class="fas fa-dollar-sign"></i> To'lash</button>`
+                            : '';
+                    }
+
+                    html += `<tr>
+                        <td>${formatDate(p.date)}</td>
+                        <td><strong>${p.clientName}</strong></td>
+                        <td style="max-width: 200px;">${p.services}</td>
+                        <td><strong>$${p.totalAmount}</strong> ${p.paidAmount < p.totalAmount ? `<br><small class="text-muted">To'langan: $${p.paidAmount}</small>` : ''}</td>
+                        <td>${paymentTypeIcon} ${paymentTypeText}</td>
+                        <td><span class="badge ${statusBadge}">${statusText}</span></td>
+                        <td>${actions}</td>
+                    </tr>`;
+                });
+                document.getElementById('paymentsTable').innerHTML = html || '<tr><td colspan="7">To\'lov yo\'q</td></tr>';
+
+                const recent = displayPayments.slice(0, 5);
+                let dashHtml = '';
+                recent.forEach(p => {
+                    dashHtml += `<tr><td>${p.clientName}</td><td><strong>$${p.paidAmount}</strong></td><td>${formatDate(p.date)}</td></tr>`;
+                });
+                document.getElementById('dashboardPayments').innerHTML = dashHtml || '<tr><td colspan="3">To\'lov yo\'q</td></tr>';
+            }
+
+            function renderServices() {
+                let html = '';
+                let displayServices = services;
+
+                if (currentRole === 'doctor' && currentDoctorId) {
+                    displayServices = services.filter(s => s.doctorId === currentDoctorId);
+                }
+
+                displayServices.forEach(s => {
+                    const doctor = getDoctorById(s.doctorId);
+                    html += `<tr>
+                        <td><span class="badge ${s.cat === 'diag' ? 'bg-info' : 'bg-warning'}">${s.cat === 'diag' ? 'Diagnostika' : 'Konsultatsiya'}</span></td>
+                        <td><strong>${s.name}</strong></td>
+                        <td><strong style="color: var(--primary);">$${s.price}</strong></td>
+                        <td>${s.duration} daqiqa</td>
+                        <td>${doctor ? doctor.name : 'N/A'}</td>
+                        <td><button class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></button></td>
+                    </tr>`;
+                });
+                document.getElementById('servicesTable').innerHTML = html || '<tr><td colspan="6">Xizmat yo\'q</td></tr>';
+            }
+
+            function renderAccounts() {
+                let html = '';
+                accounts.forEach(a => {
+                    const balance = parseFloat(a.balance);
+                    const safeBalance = isNaN(balance) ? 0 : balance;
+
+                    html += `<tr>
+                        <td><strong>${a.name}</strong></td>
+                        <td>${a.currency}</td>
+                        <td><strong style="color: var(--success); font-size: 16px;">$${safeBalance.toLocaleString()}</strong></td>
+                        <td><span class="badge bg-info">${a.type}</span></td>
+                        <td>${formatDate(a.lastActivity)}</td>
+                    </tr>`;
+                });
+                document.getElementById('accountsTable').innerHTML = html || '<tr><td colspan="5">Hisob yo\'q</td></tr>';
+            }
+
+            function renderDoctorStats() {
+                let html = '';
+                doctors.forEach(d => {
+                    const doctorQueue = queue.filter(q => q.doctorId === d.id);
+                    const todayQueue = doctorQueue.filter(q => {
+                        const qDate = new Date(q.createdAt);
+                        const today = new Date();
+                        return qDate.toDateString() === today.toDateString();
+                    });
+                    const completed = todayQueue.filter(q => q.status === 'Completed').length;
+                    const waiting = todayQueue.filter(q => q.status === 'Waiting').length;
+
+                    const doctorRevenue = payments.filter(p => {
+                        const ref = referrals.find(r => r.id === p.referralId);
+                        if (!ref) return false;
+                        return ref.services.some(s => s.doctor.id === d.id);
+                    }).reduce((sum, p) => sum + p.paidAmount, 0);
+
+                    html += `<tr>
+                        <td><strong>${d.name}</strong></td>
+                        <td>${d.specialty}</td>
+                        <td><strong style="color: var(--info);">${todayQueue.length}</strong></td>
+                        <td><strong style="color: var(--success);">${completed}</strong></td>
+                        <td><strong style="color: var(--warning);">${waiting}</strong></td>
+                        <td><strong style="color: var(--primary); font-size: 15px;">$${doctorRevenue}</strong></td>
+                    </tr>`;
+                });
+                document.getElementById('doctorStatsTable').innerHTML = html || '<tr><td colspan="6">Ma\'lumot yo\'q</td></tr>';
+            }
+
+            function openReferralModal() {
+                populateReferralModal();
+                openModal('createReferralModal');
+            }
+
+            function renderReferralHistory() {
+                let html = '';
+                // Sort by date desc
+                const sortedReferrals = [...referrals].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                sortedReferrals.forEach(r => {
+                    const statusBadge = r.status === 'Confirmed' ? 'bg-success' : 'bg-warning';
+                    const statusText = r.status === 'Confirmed' ? 'Tasdiqlangan' : 'Kutilmoqda';
+                    const servicesList = r.services.map(s => s.name).join(', ');
+                    const paymentStatus = r.paid ? '<span class="text-success"><i class="fas fa-check-circle"></i> To\'langan</span>' : '<span class="text-danger"><i class="fas fa-times-circle"></i> To\'lanmagan</span>';
+
+                    html += `<tr>
+                        <td>${r.id.slice(-6)}</td>
+                        <td>${formatDate(r.date)} <small class="text-muted">${formatTime(r.date)}</small></td>
+                        <td><strong>${r.clientName}</strong><br><small>${r.clientPhone}</small></td>
+                        <td style="max-width: 250px;"><small>${servicesList}</small></td>
+                        <td><strong>$${r.total}</strong></td>
+                        <td><span class="badge ${statusBadge}">${statusText}</span></td>
+                        <td>${paymentStatus}</td>
+                    </tr>`;
+                });
+                document.getElementById('referralHistoryTable').innerHTML = html || '<tr><td colspan="7" class="text-center">Hozircha yo\'naltirishlar yo\'q</td></tr>';
+            }
+
+            function populateReferralModal() {
+                const clientSelect = document.getElementById('referralClientSelect');
+                clientSelect.innerHTML = '<option value="">-- Mijozni tanlang --</option>';
+                clients.forEach(c => {
+                    clientSelect.innerHTML += `<option value="${c.id}">${c.firstName} ${c.lastName} (${c.phone})</option>`;
+                });
+
+                const diagContainer = document.getElementById('diagnostikaContainer');
+                const konsContainer = document.getElementById('konsultatsiyaContainer');
+                diagContainer.innerHTML = '';
+                konsContainer.innerHTML = '';
+
+                services.forEach(s => {
+                    const doctor = getDoctorById(s.doctorId);
+                    const div = document.createElement('div');
+                    div.className = 'service-item';
+
+                    const chk = document.createElement('input');
+                    chk.type = 'checkbox';
+                    chk.classList.add('referral-service-check');
+                    chk.dataset.serviceId = s.id;
+                    chk.dataset.price = s.price;
+                    chk.dataset.name = s.name;
+                    chk.dataset.doctorId = s.doctorId;
+                    chk.dataset.duration = s.duration;
+
+                    const label = document.createElement('label');
+                    label.textContent = s.name;
+                    label.onclick = () => chk.click();
+
+                    const doctorSpan = document.createElement('span');
+                    doctorSpan.className = 'service-doctor';
+                    doctorSpan.textContent = doctor ? '👨‍⚕️ ' + doctor.name : '';
+
+                    const priceSpan = document.createElement('span');
+                    priceSpan.className = 'service-price';
+                    priceSpan.textContent = '$' + s.price;
+
+                    div.appendChild(chk);
+                    div.appendChild(label);
+                    div.appendChild(doctorSpan);
+                    div.appendChild(priceSpan);
+
+                    if (s.cat === 'diag') diagContainer.appendChild(div);
+                    else konsContainer.appendChild(div);
+                });
+
+                updateReferralTotal();
+            }
+
+            function populateQuickReferral() {
+                const clientSelect = document.getElementById('quickClientSelect');
+                clientSelect.innerHTML = '<option value="">-- Mijozni tanlang --</option>';
+                clients.forEach(c => {
+                    clientSelect.innerHTML += `<option value="${c.id}">${c.firstName} ${c.lastName} (${c.phone})</option>`;
+                });
+
+                const diagContainer = document.getElementById('quickDiagnostikaContainer');
+                const konsContainer = document.getElementById('quickKonsultatsiyaContainer');
+                diagContainer.innerHTML = '';
+                konsContainer.innerHTML = '';
+
+                const renderServiceList = (container, category) => {
+                    container.innerHTML = '';
+                    services.filter(s => s.cat === category).forEach(s => {
+                        const isSelected = quickSelectedServices.has(s.id);
+                        const doctor = getDoctorById(s.doctorId);
+                        const div = document.createElement('div');
+                        div.className = `service-list-item ${isSelected ? 'selected' : ''}`;
+                        div.onclick = () => toggleServiceSelection(s.id);
+
+                        div.innerHTML = `
+                            <div class="service-info">
+                                <div class="check-indicator">${isSelected ? '<i class="fas fa-check"></i>' : ''}</div>
+                                <div>
+                                    <div class="service-name">${s.name}</div>
+                                    <div class="service-meta">${doctor ? '👨‍⚕️ ' + doctor.name : ''} • ${s.duration} daq</div>
+                                </div>
+                            </div>
+                            <div class="service-price">$${s.price}</div>
+                        `;
+                        container.appendChild(div);
+                    });
+                };
+
+                renderServiceList(diagContainer, 'diag');
+                renderServiceList(konsContainer, 'kons');
+                quickUpdateTotal();
+            }
+
+            window.toggleServiceSelection = function (serviceId) {
+                if (quickSelectedServices.has(serviceId)) {
+                    quickSelectedServices.delete(serviceId);
+                } else {
+                    quickSelectedServices.add(serviceId);
+                }
+                // Re-render to update UI state
+                populateQuickReferral();
+            };
+
+            function quickUpdateTotal() {
+                let total = 0, count = 0;
+                quickSelectedServices.forEach(id => {
+                    const service = services.find(s => s.id === id);
+                    if (service) {
+                        total += service.price;
+                        count++;
+                    }
+                });
+
+                document.getElementById('quickTotalAmount').textContent = '$' + total;
+                document.getElementById('quickSelectedCount').textContent = count;
+                quickTotal = total;
+            }
+
+            function updateReferralTotal() {
+                let total = 0, count = 0;
+                document.querySelectorAll('.referral-service-check:checked').forEach(cb => {
+                    total += parseInt(cb.dataset.price);
+                    count++;
+                });
+                document.getElementById('referralTotalAmount').textContent = '$' + total;
+                document.getElementById('referralSelectedCount').textContent = count;
+            }
+
+            document.getElementById('referralClientSelect').addEventListener('change', function () {
+                const clientId = this.value;
+                const info = document.getElementById('selectedClientInfo');
+                if (clientId) {
+                    const client = getClientById(clientId);
+                    if (client) {
+                        document.getElementById('selClientName').textContent = client.firstName + ' ' + client.lastName;
+                        document.getElementById('selClientPhone').textContent = client.phone;
+                        document.getElementById('selClientDob').textContent = formatDate(client.dob);
+                        info.classList.add('show');
+                    }
+                } else {
+                    info.classList.remove('show');
+                }
+            });
+
+            document.getElementById('quickClientSelect').addEventListener('change', function () {
+                const clientId = this.value;
+                const info = document.getElementById('quickSelectedClientInfo');
+                if (clientId) {
+                    const client = getClientById(clientId);
+                    if (client) {
+                        document.getElementById('quickSelClientName').textContent = client.firstName + ' ' + client.lastName;
+                        document.getElementById('quickSelClientPhone').textContent = client.phone;
+                        document.getElementById('quickSelClientDob').textContent = formatDate(client.dob);
+                        info.classList.add('show');
+                        quickSelectedClient = client;
+                    }
+                } else {
+                    info.classList.remove('show');
+                    quickSelectedClient = null;
+                }
+            });
+
+            document.getElementById('createReferralBtn').addEventListener('click', function () {
+                const clientId = document.getElementById('referralClientSelect').value;
+                if (!clientId) {
+                    showToast('Iltimos, mijozni tanlang', 'error');
+                    return;
+                }
+
+                const checked = document.querySelectorAll('.referral-service-check:checked');
+                if (checked.length === 0) {
+                    showToast('Iltimos, kamida bitta xizmatni tanlang', 'error');
+                    return;
+                }
+
+                const client = getClientById(clientId);
+                let total = 0;
+                const servicesList = [];
+
+                checked.forEach(cb => {
+                    const serviceId = cb.dataset.serviceId;
+                    const service = services.find(s => s.id === serviceId);
+                    const doctor = getDoctorById(cb.dataset.doctorId);
+                    const price = parseInt(cb.dataset.price);
+                    total += price;
+
+                    const queueNum = (service.cat === 'diag' ? 'DIAG-' : 'KONS-') + (queueCounter++);
+                    const queueItem = {
+                        id: 'q' + Date.now() + Math.random(),
+                        queueNum,
+                        clientId: client.id,
+                        clientName: client.firstName + ' ' + client.lastName,
+                        serviceId: service.id,
+                        serviceName: service.name,
+                        doctorId: doctor.id,
+                        doctorName: doctor.name,
+                        status: 'Waiting',
+                        createdAt: new Date(),
+                        completedAt: null
+                    };
+                    queue.push(queueItem);
+                    servicesList.push({ ...service, queueNum, doctor, price });
+                });
+
+                const referral = {
+                    id: 'ref' + Date.now(),
+                    date: new Date(),
+                    clientId: client.id,
+                    clientName: client.firstName + ' ' + client.lastName,
+                    clientPhone: client.phone,
+                    services: servicesList,
+                    total,
+                    status: 'Pending',
+                    paid: false
+                };
+                referrals.push(referral);
+                pendingPaymentReferral = referral;
+
+                checked.forEach(cb => cb.checked = false);
+                updateReferralTotal();
+                document.getElementById('referralClientSelect').value = '';
+                document.getElementById('selectedClientInfo').classList.remove('show');
+
+                renderQueue();
+                updateStats();
+                renderReferralHistory(); // Update history table
+
+                document.getElementById('createReferralModal').classList.remove('show'); // Close form modal
+
+                // Restore payment details
+                document.getElementById('paymentClientName').textContent = referral.clientName;
+                document.getElementById('paymentClientPhone').textContent = referral.clientPhone;
+                document.getElementById('paymentTotalAmount').textContent = '$' + total;
+                document.getElementById('paymentAmount').value = total;
+
+                openModal('paymentModal'); // Open payment modal
+
+                showToast(`${servicesList.length} ta xizmat uchun navbat yaratildi. Endi to'lovni amalga oshiring.`, 'success');
+            });
+
+            function updateMenuByRole() {
+                const navLinks = document.querySelectorAll('.nav-link[data-page]');
+                const quickReferralBtn = document.getElementById('quickReferral');
+
+                // Reset visibility
+                navLinks.forEach(link => {
+                    link.style.display = 'flex';
+                });
+                if (quickReferralBtn) quickReferralBtn.style.display = 'inline-block';
+
+                if (currentRole === 'doctor') {
+                    const allowedPages = ['dashboard', 'queue']; // Clients and Services removed
+                    navLinks.forEach(link => {
+                        const page = link.dataset.page;
+                        if (page && !allowedPages.includes(page)) {
+                            link.style.display = 'none';
+                        }
+                    });
+
+                    // Hide Quick Referral for Doctor
+                    if (quickReferralBtn) quickReferralBtn.style.display = 'none';
+
+                    document.querySelectorAll('.nav-section-title').forEach(title => {
+                        // Only show main section titles if they have allowed children.
+                        // For simplicity, hide titles except ASOSIY
+                        if (!['ASOSIY'].includes(title.textContent)) {
+                            title.style.display = 'none';
+                        }
+                    });
+                } else if (currentRole === 'receptionist') {
+                    const restrictedPages = ['settings', 'accounts', 'reports'];
+                    navLinks.forEach(link => {
+                        const page = link.dataset.page;
+                        if (page && restrictedPages.includes(page)) {
+                            link.style.display = 'none';
+                        }
+                    });
+
+                    document.querySelectorAll('.nav-section-title').forEach(title => {
+                        title.style.display = 'block';
+                        if (['TIZIM'].includes(title.textContent)) {
+                            title.style.display = 'none';
+                        }
+                    });
+                } else {
+                    document.querySelectorAll('.nav-section-title').forEach(title => {
+                        title.style.display = 'block';
+                    });
+                }
+            }
+
+            document.addEventListener('change', function (e) {
+                if (e.target.classList.contains('referral-service-check')) {
+                    updateReferralTotal();
+                }
+            });
+
+            document.getElementById('confirmPaymentBtn').addEventListener('click', function () {
+                if (!pendingPaymentReferral) {
+                    showToast('Xatolik: to\'lov ma\'lumotlari topilmadi', 'error');
+                    return;
+                }
+
+                const paymentType = document.getElementById('paymentType').value;
+                const paidAmount = parseFloat(document.getElementById('paymentAmount').value) || 0;
+                const comment = document.getElementById('paymentComment').value.trim();
+                const totalAmount = pendingPaymentReferral.total;
+
+                if (paymentType !== 'debt' && paidAmount <= 0) {
+                    showToast('Iltimos, to\'langan summani kiriting', 'error');
+                    return;
+                }
+
+                const payment = {
+                    id: 'pay' + Date.now(),
+                    date: new Date(),
+                    clientId: pendingPaymentReferral.clientId,
+                    clientName: pendingPaymentReferral.clientName,
+                    services: pendingPaymentReferral.services.map(s => s.name).join(', '),
+                    totalAmount: totalAmount,
+                    paidAmount: paymentType === 'debt' ? 0 : paidAmount,
+                    paymentType: paymentType,
+                    status: paymentType === 'debt' ? 'Debt' : (paidAmount >= totalAmount ? 'Paid' : 'Partial'),
+                    comment: comment,
+                    referralId: pendingPaymentReferral.id
+                };
+                payments.unshift(payment);
+
+                if (paymentType === 'debt') {
+                    const client = getClientById(pendingPaymentReferral.clientId);
+                    if (client) {
+                        client.balance -= totalAmount;
+                    }
+                } else if (paidAmount < totalAmount) {
+                    const client = getClientById(pendingPaymentReferral.clientId);
+                    if (client) {
+                        client.balance -= (totalAmount - paidAmount);
+                    }
+                }
+
+                if (paymentType !== 'debt' && paidAmount > 0) {
+                    accounts[0].balance += paidAmount;
+                    accounts[0].lastActivity = new Date();
+                }
+
+                pendingPaymentReferral.paid = (paymentType !== 'debt' && paidAmount >= totalAmount);
+                pendingPaymentReferral.status = payment.status === 'Paid' ? 'Confirmed' : 'Pending';
+
+                const ref = pendingPaymentReferral;
+                let thermalHtml = `
+                    <div class="thermal-invoice">
+                        <div class="thermal-header">
+                            <div class="thermal-title">SHIFO KLINIKASI</div>
+                            <div class="thermal-info">Tel: +998 71 123 45 67</div>
+                            <div class="thermal-info">Toshkent sh., Amir Temur 108</div>
+                        </div>
+                        
+                        <div class="thermal-divider"></div>
+                        
+                        <div class="thermal-info">Chek №: ${payment.id.slice(-6)}</div>
+                        <div class="thermal-info">Sana: ${formatDate(new Date())} ${formatTime(new Date())}</div>
+                        <div class="thermal-info">Kassir: ${users[currentRole] ? users[currentRole].name : 'Admin'}</div>
+                        <div class="thermal-info">Bemor: ${ref.clientName}</div>
+
+                        <div class="thermal-divider"></div>
+
+                        <table class="thermal-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50%;">Xizmat</th>
+                                    <th style="width: 15%; text-align: center;">Soni</th>
+                                    <th style="width: 35%; text-align: right;">Narx</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                ref.services.forEach(s => {
+                    thermalHtml += `
+                        <tr>
+                            <td>${s.name} <br> <small>(Navbat: ${s.queueNum})</small></td>
+                            <td style="text-align: center;">1</td>
+                            <td style="text-align: right;">$${s.price}</td>
+                        </tr>
+                    `;
+                });
+
+                thermalHtml += `
+                            </tbody>
+                        </table>
+                        
+                        <div class="thermal-divider"></div>
+                        
+                        <div class="thermal-total-row">
+                            <span>Jami:</span>
+                            <strong>$${totalAmount}</strong>
+                        </div>
+                        <div class="thermal-total-row">
+                            <span>To'landi:</span>
+                            <span>$${paidAmount}</span>
+                        </div>
+                        <div class="thermal-total-row">
+                            <span>Qaytim:</span>
+                            <span>$${paidAmount > totalAmount ? (paidAmount - totalAmount).toFixed(2) : 0}</span>
+                        </div>
+                        ${paidAmount < totalAmount ? `
+                        <div class="thermal-total-row" style="color: black; font-weight: bold;">
+                            <span>Qarz:</span>
+                            <span>$${totalAmount - paidAmount}</span>
+                        </div>` : ''}
+
+                        <div class="thermal-divider"></div>
+                        
+                        <div class="thermal-footer">
+                            Rahmat! Yana kutamiz!<br>
+                            Salomat bo'ling!
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('referralInvoiceBody').innerHTML = thermalHtml;
+                document.getElementById('referralInvoicePanel').classList.add('show');
+
+                // Auto print
+                const printArea = document.getElementById('printArea');
+                printArea.innerHTML = thermalHtml;
+                printInvoice();
+
+                closeModal();
+                renderPayments();
+                renderClients();
+                renderAccounts();
+                updateStats();
+
+                const statusMsg = paymentType === 'debt'
+                    ? 'Qarzga berildi'
+                    : (paidAmount >= totalAmount ? 'To\'lov to\'liq amalga oshirildi' : 'Qisman to\'lov qabul qilindi');
+                showToast(statusMsg, 'success');
+
+                pendingPaymentReferral = null;
+            });
+
+            document.getElementById('paymentType').addEventListener('change', function () {
+                const amountGroup = document.getElementById('paymentAmountGroup');
+                if (this.value === 'debt') {
+                    amountGroup.style.display = 'none';
+                } else {
+                    amountGroup.style.display = 'block';
+                }
+            });
+
+            window.payDebt = function (paymentId) {
+                const payment = payments.find(p => p.id === paymentId);
+                if (!payment) return;
+
+                const remainingDebt = payment.totalAmount - payment.paidAmount;
+                const amount = prompt(`Qarzni to'lash\n\nJami qarz: $${remainingDebt}\n\nTo'lanadigan summa ($):`);
+
+                if (amount && parseFloat(amount) > 0) {
+                    const paidNow = parseFloat(amount);
+                    payment.paidAmount += paidNow;
+
+                    if (payment.paidAmount >= payment.totalAmount) {
+                        payment.status = 'Paid';
+                        const client = getClientById(payment.clientId);
+                        if (client && client.balance < 0) {
+                            client.balance = Math.min(0, client.balance + paidNow);
+                        }
+                    } else {
+                        payment.status = 'Partial';
+                    }
+
+                    accounts[0].balance += paidNow;
+                    accounts[0].lastActivity = new Date();
+
+                    renderPayments();
+                    renderClients();
+                    renderAccounts();
+                    updateStats();
+                    showToast(`$${paidNow} to'lov qabul qilindi`, 'success');
+                }
+            };
+
+            document.getElementById('roleSwitch').addEventListener('change', function () {
+                const selectedRole = this.value;
+                const user = users[selectedRole];
+
+                currentRole = user.role;
+                currentDoctorId = user.doctorId || null;
+
+                document.getElementById('currentUserName').textContent = user.name;
+                document.getElementById('currentUserEmail').textContent = user.email;
+                document.getElementById('userAvatar').textContent = user.avatar;
+
+                updateMenuByRole();
+                updateDashboardTitle();
+                updateStats();
+                renderQueue();
+                renderDoctorStats();
+
+                showToast(`${user.name} sifatida kirildi`, 'info');
+
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                document.querySelector('[data-page="dashboard"]').classList.add('active');
+                Object.values(sections).forEach(s => s.classList.remove('active'));
+                sections.dashboard.classList.add('active');
+            });
+
+
+
+            function updateDashboardTitle() {
+                const titleMap = {
+                    admin: 'Administrator Paneli',
+                    receptionist: 'Qabulxona Paneli',
+                    doctor: 'Shifokor Paneli'
+                };
+                document.getElementById('dashboardTitle').textContent = titleMap[currentRole] || 'Dashboard';
+            }
+
+            let editingClientId = null;
+
+            window.editClient = function (id) {
+                const client = clients.find(c => c.id === id);
+                if (!client) return;
+
+                editingClientId = id;
+                document.getElementById('newClientFirstName').value = client.firstName;
+                document.getElementById('newClientLastName').value = client.lastName;
+                document.getElementById('newClientPhone').value = client.phone;
+                document.getElementById('newClientDob').value = client.dob;
+
+                // Update modal title and button text (optional, but good UX)
+                // For simplicity, we reuse the same modal
+
+                openModal('newClientModal');
+            };
+
+            window.saveNewClient = function (event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                // CLEAR ERRORS
+                document.querySelectorAll('.form-control').forEach(el => el.classList.remove('error'));
+                const errorPhone = document.getElementById('errorClientPhone');
+                if (errorPhone) errorPhone.style.display = 'none';
+
+                const firstName = document.getElementById('newClientFirstName').value.trim();
+                const lastName = document.getElementById('newClientLastName').value.trim();
+                const phone = document.getElementById('newClientPhone').value.trim();
+                const dob = document.getElementById('newClientDob').value;
+                const category = 'Oddiy'; // Default category as selection removed
+
+                let isValid = true;
+
+                if (!firstName) { document.getElementById('newClientFirstName').classList.add('error'); isValid = false; }
+                if (!lastName) { document.getElementById('newClientLastName').classList.add('error'); isValid = false; }
+                if (!phone) { document.getElementById('newClientPhone').classList.add('error'); isValid = false; }
+                if (!dob) { document.getElementById('newClientDob').classList.add('error'); isValid = false; }
+
+                if (!isValid) return;
+
+                // Duplicate Check
+                if (clients.some(c => c.phone === phone)) {
+                    document.getElementById('newClientPhone').classList.add('error');
+                    if (errorPhone) {
+                        errorPhone.textContent = 'Bu telefon raqam allaqachon mavjud!';
+                        errorPhone.style.display = 'block';
+                    }
+                    return;
+                }
+
+                const newClient = {
+                    id: 'c' + Date.now(),
+                    firstName, lastName, dob, phone, category,
+                    balance: 0
+                };
+                clients.push(newClient);
+                renderClients(); // Update main table background
+
+                // APPEND & SELECT (Optimized Method)
+                const appendAndSelect = (selectId) => {
+                    const select = document.getElementById(selectId);
+                    if (!select) return;
+
+                    const option = document.createElement('option');
+                    option.value = newClient.id;
+                    option.textContent = `${newClient.firstName} ${newClient.lastName} (${newClient.phone})`;
+                    select.appendChild(option);
+
+                    select.value = newClient.id;
+                    // Dispatch change event to trigger UI updates (Client Info Panel)
+                    select.dispatchEvent(new Event('change'));
+                };
+
+                appendAndSelect('quickClientSelect');
+                appendAndSelect('referralClientSelect');
+
+                // Close only the new client modal
+                document.getElementById('newClientModal').classList.remove('show');
+                showToast('Yangi mijoz qo\'shildi va tanlandi', 'success');
+
+                // Reset form
+                document.getElementById('newClientFirstName').value = '';
+                document.getElementById('newClientLastName').value = '';
+                document.getElementById('newClientPhone').value = '';
+                document.getElementById('newClientDob').value = '';
+            };
+
+            window.startQueue = function (queueId) {
+                const item = queue.find(q => q.id === queueId);
+                if (item) {
+                    item.status = 'InProgress';
+                    renderQueue();
+                    showToast('Qabul boshlandi', 'success');
+                }
+            };
+
+            window.completeQueue = function (queueId) {
+                const item = queue.find(q => q.id === queueId);
+                if (item) {
+                    item.status = 'Completed';
+                    item.completedAt = new Date();
+                    renderQueue();
+                    showToast('Qabul yakunlandi', 'success');
+                    updateStats();
+                    renderDoctorStats();
+                }
+            };
+
+            function updateStats() {
+
+                let displayQueue = queue;
+                let clientCount = clients.length;
+                let revenue = 0;
+
+                if (currentRole === 'doctor' && currentDoctorId) {
+                    // Filter stats for doctor
+                    displayQueue = queue.filter(q => q.doctorId === currentDoctorId);
+
+                    // Client count: unique clients in doctor's history
+                    clientCount = new Set(displayQueue.map(q => q.clientId)).size;
+
+                    // Revenue: Sum of prices of services performed by this doctor in PAID referrals
+                    // We iterate through all payments to check if they are paid/confirmed
+                    // Then for each payment, find the referral, and sum up services belonging to this doctor
+                    revenue = payments.reduce((sum, p) => {
+                        // Only count if payment made today? Original logic had 'todayPayments'.
+                        // Let's stick to 'Today Revenue' as per original UI (implied by 'todayPayments')
+                        const pDate = new Date(p.date);
+                        const today = new Date();
+                        if (pDate.toDateString() !== today.toDateString()) return sum;
+
+                        const ref = referrals.find(r => r.id === p.referralId);
+                        if (!ref) return sum;
+
+                        // Calculate portion of revenue for this doctor
+                        // Simple approach: Add price of services by this doctor
+                        const doctorServicesTotal = ref.services
+                            .filter(s => s.doctor && s.doctor.id === currentDoctorId)
+                            .reduce((sSum, s) => sSum + s.price, 0);
+
+                        // Handle partial payments? For now assume valid if payment exists
+                        // If payment is partial, we might need ratio. But for simplicity and UI speed:
+                        // If p.paidAmount >= ref.total, take full doctorServicesTotal.
+                        // If partial, maybe proportional? 
+                        // Let's just track 'Value of Services Sold' for today.
+                        return sum + doctorServicesTotal;
+                    }, 0);
+
+                } else {
+                    // Global stats logic
+                    const todayQueue = queue.filter(q => {
+                        const qDate = new Date(q.createdAt);
+                        const today = new Date();
+                        return qDate.toDateString() === today.toDateString();
+                    });
+                    displayQueue = todayQueue;
+
+                    const todayPayments = payments.filter(p => {
+                        const pDate = new Date(p.date);
+                        const today = new Date();
+                        return pDate.toDateString() === today.toDateString();
+                    });
+                    revenue = todayPayments.reduce((sum, p) => sum + p.paidAmount, 0);
+                }
+
+                document.getElementById('statClients').textContent = clientCount;
+                document.getElementById('statQueue').textContent = displayQueue.filter(q => q.status !== 'Completed').length;
+                document.getElementById('statCompleted').textContent = displayQueue.filter(q => q.status === 'Completed').length;
+                document.getElementById('statRevenue').textContent = '$' + revenue;
+
+                document.getElementById('statTotalReferrals').textContent = referrals.length; // This might need filtering too if displayed
+                document.getElementById('statCompletedQueue').textContent = queue.filter(q => q.status === 'Completed').length;
+                document.getElementById('statPendingQueue').textContent = queue.filter(q => q.status === 'Waiting').length;
+            }
+
+            window.generateReport = function (type) {
+                const reportCard = document.getElementById('reportResultCard');
+                const reportTitle = document.getElementById('reportTitle');
+                const reportContent = document.getElementById('reportContent');
+
+                const titleMap = {
+                    daily: 'Kunlik hisobot - ' + formatDate(new Date()),
+                    weekly: 'Haftalik hisobot - Oxirgi 7 kun',
+                    monthly: 'Oylik hisobot - ' + new Date().toLocaleDateString('uz-UZ', { month: 'long', year: 'numeric' })
+                };
+
+                reportTitle.textContent = titleMap[type];
+
+                let totalRevenue = 0;
+                let totalPatients = 0;
+                let totalServices = 0;
+
+                const now = new Date();
+                const filterDate = type === 'daily' ? now : type === 'weekly' ? new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000) : new Date(now.getFullYear(), now.getMonth(), 1);
+
+                const filteredPayments = payments.filter(p => new Date(p.date) >= filterDate);
+                totalRevenue = filteredPayments.reduce((sum, p) => sum + p.paidAmount, 0);
+                totalPatients = new Set(filteredPayments.map(p => p.clientId)).size;
+                totalServices = queue.filter(q => new Date(q.createdAt) >= filterDate).length;
+
+                let html = `
+                    <div class="grid grid-3" style="margin-bottom: 24px;">
+                        <div class="stat-card success">
+                            <div class="number">$${totalRevenue}</div>
+                            <div class="label">Jami daromad</div>
+                        </div>
+                        <div class="stat-card info">
+                            <div class="number">${totalPatients}</div>
+                            <div class="label">Bemorlar soni</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="number">${totalServices}</div>
+                            <div class="label">Ko'rsatilgan xizmatlar</div>
+                        </div>
+                    </div>
+                    <h4 style="margin-top: 20px; margin-bottom: 12px;">To'lovlar tafsiloti</h4>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Sana</th>
+                                    <th>Mijoz</th>
+                                    <th>Summa</th>
+                                    <th>To'lov turi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                filteredPayments.forEach(p => {
+                    const paymentTypeIcon = p.paymentType === 'cash' ? '💵' : p.paymentType === 'card' ? '💳' : p.paymentType === 'transfer' ? '🏦' : '📝';
+                    html += `
+                        <tr>
+                            <td>${formatDate(p.date)}</td>
+                            <td>${p.clientName}</td>
+                            <td><strong>$${p.paidAmount}</strong></td>
+                            <td>${paymentTypeIcon}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table></div>`;
+
+                reportContent.innerHTML = html;
+                reportCard.style.display = 'block';
+
+                showToast('Hisobot yaratildi', 'success');
+            };
+
+            window.printInvoice = function () {
+                // Ensure DOM render before printing
+                setTimeout(() => {
+                    window.print();
+                }, 150);
+            };
+
+            window.saveSettings = function () {
+                showToast('Sozlamalar saqlandi', 'success');
+            };
+
+            const sections = {
+                dashboard: document.getElementById('dashboard-section'),
+                clients: document.getElementById('clients-section'),
+                referral: document.getElementById('referral-section'),
+                doctors: document.getElementById('doctors-section'),
+                queue: document.getElementById('queue-section'),
+                payments: document.getElementById('payments-section'),
+                services: document.getElementById('services-section'),
+                statistics: document.getElementById('statistics-section'),
+                accounts: document.getElementById('accounts-section'),
+                reports: document.getElementById('reports-section'),
+                settings: document.getElementById('settings-section')
+            };
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = link.dataset.page;
+
+                    // SECURITY GUARD CLAUSE
+                    if (currentRole === 'doctor' && !['dashboard', 'queue'].includes(page)) {
+                        showToast('Kirish ruxsati yo\'q (Restricted)', 'error');
+                        return;
+                    }
+                    if (currentRole === 'receptionist' && ['settings', 'accounts', 'reports'].includes(page)) {
+                        showToast('Kirish ruxsati yo\'q', 'error');
+                        return;
+                    }
+
+                    if (!page) return;
+
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                    Object.values(sections).forEach(s => s.classList.remove('active'));
+                    if (sections[page]) sections[page].classList.add('active');
+                });
+            });
+
+            // Expose specific functions to window
+            window.openModal = function (id) {
+                document.getElementById(id).classList.add('show');
+            };
+            window.closeModal = function () {
+                document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+            };
+
+            window.startQueue = startQueue;
+            window.completeQueue = completeQueue;
+            window.payDebt = payDebt;
+
+            document.getElementById('newClientBtn').addEventListener('click', () => openModal('newClientModal'));
+
+            window.openQuickReferral = function () {
+                // Reset quick referral data
+                quickSelectedClient = null;
+                quickSelectedServices.clear(); // Reset Set properly (was [])
+                quickTotal = 0;
+
+                // Reset form
+                document.getElementById('quickClientSelect').value = '';
+                document.getElementById('quickSelectedClientInfo').classList.remove('show');
+                // Checkboxes will be re-rendered by populateQuickReferral
+                populateQuickReferral(); // This clears and re-renders services properly checked/unchecked
+
+                // Reset to step 1
+                document.querySelectorAll('.prescription-step').forEach(step => step.classList.remove('active'));
+                document.getElementById('step1').classList.add('active');
+                document.querySelectorAll('.step').forEach(step => {
+                    step.classList.remove('active', 'completed');
+                });
+                document.getElementById('step1-indicator').classList.add('active');
+
+                quickUpdateTotal();
+                openModal('quickReferralModal');
+            };
+
+            // Quick Referral button - yangi modalni ochadi
+            document.getElementById('quickReferral').addEventListener('click', window.openQuickReferral);
+
+            // Link 'New Referral' button to the same function
+            window.openReferralModal = window.openQuickReferral;
+
+            document.getElementById('newClientBtn').addEventListener('click', () => {
+                editingClientId = null; // Ensure we are in create mode
+                // Reset form
+                document.getElementById('newClientFirstName').value = '';
+                document.getElementById('newClientLastName').value = '';
+                document.getElementById('newClientPhone').value = '';
+                document.getElementById('newClientDob').value = '';
+
+                // Clear errors
+                document.querySelectorAll('.form-control').forEach(el => el.classList.remove('error'));
+                const errorPhone = document.getElementById('errorClientPhone');
+                if (errorPhone) errorPhone.style.display = 'none';
+
+                openModal('newClientModal');
+            });
+
+            document.getElementById('newDoctorBtn').addEventListener('click', () => openModal('newDoctorModal'));
+
+            document.querySelectorAll('.modal-close').forEach(el => {
+                el.addEventListener('click', closeModal);
+            });
+
+
+
+            document.getElementById('saveDoctorBtn').addEventListener('click', () => {
+                const name = document.getElementById('doctorName').value.trim();
+                const specialty = document.getElementById('doctorSpecialty').value.trim();
+                const hours = document.getElementById('doctorHours').value.trim();
+
+                if (!name || !specialty) {
+                    showToast('Iltimos, * bilan belgilangan maydonlarni to\'ldiring', 'error');
+                    return;
+                }
+
+                doctors.push({
+                    id: 'd' + Date.now(),
+                    name, specialty, hours,
+                    active: true
+                });
+
+                renderDoctors();
+                closeModal();
+                showToast('Shifokor qo\'shildi', 'success');
+            });
+
+            const toggle = document.getElementById('toggleSidebar');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            toggle.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                showToast('Tizimdan chiqildi', 'info');
+                setTimeout(() => location.reload(), 1500);
+            });
+
+            // Quick referral functions
+            window.quickProceedToStep2 = function () {
+                if (!quickSelectedClient) {
+                    showToast('Iltimos, mijozni tanlang', 'error');
+                    return;
+                }
+
+                // Update step indicators
+                document.querySelectorAll('.prescription-step').forEach(step => step.classList.remove('active'));
+                document.getElementById('step2').classList.add('active');
+
+                document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+                document.getElementById('step1-indicator').classList.add('completed');
+                document.getElementById('step2-indicator').classList.add('active');
+            };
+
+            window.quickBackToStep1 = function () {
+                document.querySelectorAll('.prescription-step').forEach(step => step.classList.remove('active'));
+                document.getElementById('step1').classList.add('active');
+
+                document.querySelectorAll('.step').forEach(step => step.classList.remove('active', 'completed'));
+                document.getElementById('step1-indicator').classList.add('active');
+            };
+
+            window.quickProceedToStep3 = function () {
+                if (quickSelectedServices.size === 0) {
+                    showToast('Iltimos, kamida bitta xizmatni tanlang', 'error');
+                    return;
+                }
+
+                // Payment summary
+                let paymentSummary = '';
+                quickSelectedServices.forEach(id => {
+                    const s = services.find(serv => serv.id === id);
+                    if (s) {
+                        paymentSummary += `<div class="d-flex justify-between" style="padding: 8px 0; border-bottom: 1px dashed #e2e8f0;"><span>${s.name}</span><span style="font-weight:600;">$${s.price}</span></div>`;
+                    }
+                });
+                paymentSummary += `<div class="d-flex justify-between" style="margin-top:16px; font-size:18px;"><strong>Jami</strong><strong style="color:var(--primary);">$${quickTotal}</strong></div>`;
+                document.getElementById('quickPaymentSummary').innerHTML = paymentSummary;
+                document.getElementById('quickPaymentAmount').value = '$' + quickTotal;
+
+                // Move to new Step 3 (Payment)
+                document.querySelectorAll('.prescription-step').forEach(step => step.classList.remove('active'));
+                document.getElementById('step3').classList.add('active');
+
+                document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+                document.getElementById('step1-indicator').classList.add('completed');
+                document.getElementById('step2-indicator').classList.add('completed');
+                document.getElementById('step3-indicator').classList.add('active');
+            };
+
+            window.quickBackToStep2 = function () {
+                document.querySelectorAll('.prescription-step').forEach(step => step.classList.remove('active'));
+                document.getElementById('step2').classList.add('active');
+
+                document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+                document.getElementById('step1-indicator').classList.add('completed');
+                document.getElementById('step2-indicator').classList.add('active');
+            };
+
+            window.quickCompleteReferral = function () {
+                if (!quickSelectedClient || quickSelectedServices.size === 0) {
+                    showToast('Xatolik: ma\'lumotlar topilmadi', 'error');
+                    return;
+                }
+
+                const paymentType = document.querySelector('input[name="quickPaymentMethod"]:checked').value;
+                const totalAmount = quickTotal;
+
+                // Logika: faqat to'lov (debt yo'q)
+
+                const servicesList = [];
+                quickSelectedServices.forEach(id => {
+                    const s = services.find(serv => serv.id === id);
+                    if (s) {
+                        const doctor = getDoctorById(s.doctorId);
+                        const queueNum = (s.cat === 'diag' ? 'DIAG-' : 'KONS-') + (queueCounter++);
+
+                        const queueItem = {
+                            id: 'q' + Date.now() + Math.random(),
+                            queueNum,
+                            clientId: quickSelectedClient.id,
+                            clientName: quickSelectedClient.firstName + ' ' + quickSelectedClient.lastName,
+                            serviceId: s.id,
+                            serviceName: s.name,
+                            doctorId: doctor ? doctor.id : null,
+                            doctorName: doctor ? doctor.name : 'N/A',
+                            status: 'Waiting',
+                            createdAt: new Date(),
+                            completedAt: null
+                        };
+                        queue.push(queueItem);
+                        servicesList.push({ ...s, queueNum, doctor, price: s.price });
+                    }
+                });
+
+                const referral = {
+                    id: 'ref' + Date.now(),
+                    date: new Date(),
+                    clientId: quickSelectedClient.id,
+                    clientName: quickSelectedClient.firstName + ' ' + quickSelectedClient.lastName,
+                    clientPhone: quickSelectedClient.phone,
+                    services: servicesList,
+                    total: totalAmount,
+                    status: 'Confirmed',
+                    paid: true
+                };
+                referrals.push(referral);
+
+                // Create Payment
+                const payment = {
+                    id: 'pay' + Date.now(),
+                    date: new Date(),
+                    clientId: referral.clientId,
+                    clientName: referral.clientName,
+                    services: servicesList.map(s => s.name).join(', '),
+                    totalAmount: totalAmount,
+                    paidAmount: totalAmount,
+                    paymentType: paymentType,
+                    status: 'Paid',
+                    comment: 'Tezkor yo\'naltirish',
+                    referralId: referral.id
+                };
+                payments.unshift(payment);
+
+                // Update Accounts
+                if (totalAmount > 0) {
+                    const currentBalance = parseFloat(accounts[0].balance) || 0;
+                    accounts[0].balance = currentBalance + parseFloat(totalAmount);
+                    accounts[0].lastActivity = new Date();
+                }
+
+                // Render Changes
+                renderQueue();
+                renderPayments();
+                renderAccounts();
+                updateStats();
+                renderDoctorStats();
+                closeModal();
+
+                showToast('Yo\'naltirish va to\'lov muvaffaqiyatli yakunlandi!', 'success');
+
+                // PRINT INVOICE PREPARATION
+                const printArea = document.getElementById('printArea');
+                let thermalHtml = `
+                    <div class="thermal-invoice">
+                        <div class="thermal-header">
+                            <div class="thermal-title">SHIFO KLINIKASI</div>
+                            <div class="thermal-info">Tel: +998 71 123 45 67</div>
+                            <div class="thermal-info">Toshkent sh., Amir Temur 108</div>
+                        </div>
+                        
+                        <div class="thermal-divider"></div>
+                        
+                        <div class="thermal-info">Chek №: ${payment.id.slice(-6)}</div>
+                        <div class="thermal-info">Sana: ${formatDate(new Date())} ${formatTime(new Date())}</div>
+                        <div class="thermal-info">Kassir: ${users[currentRole] ? users[currentRole].name : 'Admin'}</div>
+                        <div class="thermal-info">Bemor: ${referral.clientName}</div>
+
+                        <div class="thermal-divider"></div>
+
+                        <table class="thermal-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50%;">Xizmat</th>
+                                    <th style="width: 15%; text-align: center;">Soni</th>
+                                    <th style="width: 35%; text-align: right;">Narx</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                servicesList.forEach(s => {
+                    thermalHtml += `
+                        <tr>
+                            <td>${s.name} <br> <small>(Navbat: ${s.queueNum})</small></td>
+                            <td style="text-align: center;">1</td>
+                            <td style="text-align: right;">$${s.price}</td>
+                        </tr>
+                    `;
+                });
+
+                thermalHtml += `
+                            </tbody>
+                        </table>
+                        
+                        <div class="thermal-divider"></div>
+                        
+                        <div class="thermal-total-row">
+                            <span>Jami:</span>
+                            <strong>$${totalAmount}</strong>
+                        </div>
+                        <div class="thermal-total-row">
+                            <span>To'landi:</span>
+                            <span>$${totalAmount}</span>
+                        </div>
+                        <div class="thermal-total-row">
+                            <span>Usul:</span>
+                            <span>${paymentType === 'card' ? 'Karta' : 'Naqd'}</span>
+                        </div>
+
+                        <div class="thermal-divider"></div>
+                        
+                        <div class="thermal-footer">
+                            Rahmat! Yana kutamiz!<br>
+                            Salomat bo'ling!
+                        </div>
+                    </div>
+                `;
+
+                printArea.innerHTML = thermalHtml;
+                printInvoice();
+
+
+            };
+
+            // Ensure printArea exists for thermal printing
+            if (!document.getElementById('printArea')) {
+                const pa = document.createElement('div');
+                pa.id = 'printArea';
+                document.body.appendChild(pa);
+            }
+
+            updateMenuByRole();
+            updateDashboardTitle();
+            renderClients();
+            renderDoctors();
+            renderQueue();
+            renderPayments();
+            renderServices();
+            renderAccounts();
+            renderDoctorStats();
+            renderReferralHistory();
+            populateQuickReferral();
+            updateStats();
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('queueDateFilter').value = today;
+        })();
+    </script>
+</body>
+
+</html>
